@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <title>登录 · {{ '经营数据平台' if platform_enabled else 'BI Insight' }}</title>
+  <link rel="stylesheet" href="/assets/fonts/fonts-unified-v2.css">
+  <link rel="stylesheet" href="{{ base_path }}/static/login.css?v=20261225-feishu">
+  {% if platform_enabled and feishu_configured %}
+  <!-- 企业客户端 SSO H5 JS-SDK（生产环境按需注入） -->
+  <script src="{{ base_path }}/static/feishu-login.js?v=20261225-feishu" defer></script>
+  {% endif %}
+</head>
+<body class="login-body"
+  data-platform="{{ 'true' if platform_enabled else 'false' }}"
+  data-feishu-configured="{{ 'true' if feishu_configured else 'false' }}"
+  data-feishu-app-id="{{ feishu_app_id or '' }}"
+  data-return-to="{{ return_to or '/' }}"
+  data-logged-out="{{ 'true' if logged_out else 'false' }}"
+  data-feishu-unbound="{{ 'true' if feishu_unbound else 'false' }}"
+  data-has-error="{{ 'true' if error else 'false' }}">
+  <main class="login-layout">
+    <section class="login-intro">
+      <a class="brand" href="{{ '/' if platform_enabled else base_path + '/' }}"><span class="brand-mark">BI<span></span></span><span>{{ '经营数据平台' if platform_enabled else 'BI Insight' }}<small>{{ '看板 · 分析 · 团队协作' if platform_enabled else '多 Agent 经营分析' }}</small></span></a>
+      <div class="login-message">
+        {% if platform_enabled %}
+        <p class="eyebrow"><span class="eyebrow-dot"></span>你的经营工作空间</p>
+        <h1>看清商品表现，<br>把握经营方向。</h1>
+        <p>从日常数据到深度分析，让经营工作有据可依。<br>支持企业 SSO 一键免登，连接你的业务看板与 AI 工作台。</p>
+        <ul class="login-modules" aria-label="平台业务板块">
+          <li>
+            <div class="login-module-heading"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><path d="M3 21v-6m6 6v-9m8 9v-4m4 4v-7"/></svg><h2>款式经营</h2></div>
+            <p>查看销售、退款与毛利，追踪款式表现。</p>
+          </li>
+          <li>
+            <div class="login-module-heading"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 3H5v18h14V7l-4-4H8zm6 0v5h5M8 12h8m-8 4h5"/></svg><h2>AI 工作台</h2></div>
+            <p>协作生成经营周报，追溯分析依据与审核记录。</p>
+          </li>
+          <li>
+            <div class="login-module-heading"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 21V9h6v12M14 21V3h6v18M2 21h20M6 13h2m-2 4h2m8-10h2m-2 4h2m-2 4h2"/></svg><h2>竞对追踪</h2><span class="login-module-status">已开放</span></div>
+            <p>对比品牌商品表现，追踪达人直播趋势。</p>
+          </li>
+          <li>
+            <div class="login-module-heading"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3v18h18M6 15l5-5 4 3 6-8m-5 0h5v5"/></svg><h2>类目趋势</h2></div>
+            <p>查看类目日度指数，比较行业趋势与增长变化。</p>
+          </li>
+        </ul>
+        {% else %}
+        <p class="eyebrow"><span class="eyebrow-dot"></span>你的 AI 经营团队</p>
+        <h1>六位专业搭档，<br>一份清晰的经营周报。</h1>
+        <p>从经营变化到增长候选，让专业角色协作取证，<br>让每个结论都经得起追问。</p>
+        <div class="login-agent-map" aria-label="统筹、经营、市场、选款、报告、审核六个 Agent">
+          <div class="login-agent-coordinator"><span>✦</span><strong>统筹 Agent</strong><small>分派 · 协调 · 收敛</small></div>
+          <div class="login-map-line" aria-hidden="true"></div>
+          <div class="login-agent-specialists"><span><i>经</i>经营分析</span><span><i>市</i>市场研究</span><span><i>选</i>款式推荐</span><span><i>报</i>报告撰写</span><span><i>审</i>独立审核</span></div>
+        </div>
+        {% endif %}
+      </div>
+      <div class="login-intro-footer"><span>{{ '面向商品与经营团队' if platform_enabled else '专为多渠道经营分析打造' }}</span><span>{{ '企业 SSO 免登 · 统一权限管控' if platform_enabled else '证据可追溯 · 人工最终审核' }}</span></div>
+    </section>
+    <section class="login-form-area" aria-labelledby="login-title">
+      <div class="login-card">
+        <span class="login-welcome-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5H5v14h4m5-14h5v14h-5M8 12h8m-3-3 3 3-3 3"/></svg></span>
+        <h2 id="login-title">{{ '欢迎回到 经营数据平台' if platform_enabled else '欢迎回到工作台' }}</h2>
+        <p class="page-subtitle">{{ '使用企业 SSO 或平台账号，进入已授权的业务板块。' if platform_enabled else '登录账号，和你的 Agent 团队开始协作。' }}</p>
+
+        {% if logged_out %}
+        <div class="notice info" role="status">你已安全退出登录，可重新通过企业 SSO或账号密码登录。</div>
+        {% endif %}
+
+        {% if error %}<div class="notice error" role="alert">{{ error }}</div>{% endif %}
+
+        <div id="feishu-status" class="feishu-status" hidden role="status">
+          <span class="feishu-spinner" aria-hidden="true"></span>
+          <span id="feishu-status-text">正在通过企业 SSO自动登录…</span>
+        </div>
+
+        <div id="feishu-client-error" class="notice error" hidden role="alert"></div>
+
+        <div id="feishu-cookie-help" class="feishu-cookie-help" hidden>
+          <p>当前浏览器限制了内嵌页面的登录 Cookie，请点击下方按钮在新标签页打开即可正常进入。</p>
+          <a id="feishu-open-tab" class="button primary" href="{{ return_to or '/' }}" target="_blank" rel="noopener">在新标签页打开平台 →</a>
+        </div>
+
+        <div id="feishu-unbound-card" class="feishu-unbound-card" {% if not pending_feishu %}hidden{% endif %}>
+          <div class="feishu-unbound-head">
+            <img id="feishu-unbound-avatar" class="feishu-avatar" src="{{ pending_feishu.avatar_url if pending_feishu and pending_feishu.avatar_url else '' }}" alt="" {% if not (pending_feishu and pending_feishu.avatar_url) %}hidden{% endif %}>
+            <span id="feishu-unbound-initial" class="feishu-avatar-fallback" {% if pending_feishu and pending_feishu.avatar_url %}hidden{% endif %}>{{ (pending_feishu.name[:1] if pending_feishu and pending_feishu.name else 'S') }}</span>
+            <div class="feishu-unbound-meta">
+              <strong id="feishu-unbound-name">{{ pending_feishu.name if pending_feishu and pending_feishu.name else 'SSO 用户' }}</strong>
+              <small>SSO 身份已验证 · 尚未绑定平台账号</small>
+            </div>
+          </div>
+          <p class="feishu-unbound-tip">你的访问申请已自动提交给管理员。<strong>如果已有平台账号</strong>，直接在下方输入账号密码登录即可完成一次绑定（后续自动免登）；<strong>如暂无账号</strong>，请等待管理员在「成员管理」中审批开通。</p>
+          <div class="feishu-unbound-actions">
+            <button type="button" id="feishu-retry-btn" class="feishu-link-btn">我已获批，重新检查免登</button>
+          </div>
+        </div>
+
+        {% if platform_enabled and feishu_configured %}
+        <div id="feishu-login-block" class="feishu-login-block">
+          <button type="button" id="feishu-login-btn" class="button feishu-btn">
+            <svg class="feishu-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4.2 5.4c4.7 1.3 8.9 4.5 11.1 8.8l4.5-2.6c-1.8-4.5-6.6-7.7-12.5-8.4-.9-.1-2 .2-3.1 2.2zm14.9 7.8-4.2 2.4c-1.4-2.5-3.9-4.5-6.9-5.6l-3.8 5.2c2.2 3.1 6.1 5.1 10.6 5.1 2.2 0 4.2-.5 5.9-1.4.4-.2.6-.7.5-1.2l-2.1-4.5z"/></svg>
+            <span id="feishu-btn-label">使用企业 SSO 一键登录</span>
+          </button>
+          <div class="login-divider"><span>或使用账号密码登录</span></div>
+        </div>
+        {% endif %}
+
+        <form id="password-login-form" action="{{ '/login' if platform_enabled else base_path + '/login' }}" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          {% if platform_enabled %}<input type="hidden" name="return_to" value="{{ return_to }}">{% endif %}
+          <input type="hidden" id="feishu-bind-token" name="feishu_bind_token" value="{{ feishu_bind_token or '' }}">
+          <label for="username">账号</label>
+          <input id="username" name="username" type="text" autocomplete="username" required maxlength="120" placeholder="{{ '输入你的平台账号' if platform_enabled else '输入你的工作台账号' }}">
+          <label for="password">密码</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required placeholder="输入密码">
+          <button type="submit" id="password-submit-btn" class="button primary">{{ '验证账号密码并绑定企业 SSO' if pending_feishu else ('登录平台' if platform_enabled else '登录工作台') }} <span aria-hidden="true">→</span></button>
+        </form>
+        <p class="login-help">仅供已授权的内部账号使用。<br>{{ '如需开通账号或调整权限，请联系管理员。' if platform_enabled else '账号由管理员提供，所有审核操作均记录操作人。' }}</p>
+      </div>
+      <span class="login-form-footer">BI INSIGHT · BUSINESS INTELLIGENCE</span>
+    </section>
+  </main>
+</body>
+</html>
